@@ -1,0 +1,76 @@
+/* Shared Base Styles — Nita Literary Club (NLC) */
+
+:root {
+  --nlc-bg: #050a14;
+  --nlc-sky: #0c1829;
+  --nlc-gold: #d7ae44;
+  --nlc-gold-bright: #f0d792;
+  --nlc-gold-deep: #b1831f;
+  --nlc-ink: #f4efe4;
+  --nlc-ink-muted: rgba(208, 218, 234, 0.74);
+  --nlc-font-display: Palatino, 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+  --nlc-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* House colors (Hogwarts theme) */
+  --house-gryffindor: #c4283b;
+  --house-slytherin: #22935b;
+  --house-ravenclaw: #3673d4;
+  --house-hufflepuff: #e3af2c;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--nlc-bg);
+  color: var(--nlc-ink);
+  font-family: var(--nlc-font-sans);
+  color-scheme: dark;
+  touch-action: pan-x pan-y;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Shared Toast Notification */
+.nlc-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  z-index: 60;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(12, 18, 32, 0.92);
+  border: 1px solid rgba(216, 177, 74, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f6eed9;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.nlc-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

@@ -1,0 +1,81 @@
+rules_version = '2';
+
+// Nita Literary Club (NLC) — Firestore Security Rules
+// Two roles only:
+//   - "executive": full read/write access to all club data
+//   - "member":    sees 4 House Cup totals, events, announcements (all or own house),
+//                  own RSVP, own profile, and own personal points history ONLY.
+//
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function myProfilePath() {
+      return /databases/$(database)/documents/Users/$(request.auth.uid);
+    }
+
+    function hasProfile() {
+      return isSignedIn() && exists(myProfilePath());
+    }
+
+    function myProfile() {
+      return get(myProfilePath()).data;
+    }
+
+    function isExecutive() {
+      return hasProfile() && myProfile().role.lower() == 'executive';
+    }
+
+    // 4 Houses — any signed-in member can view standings; only executives update
+    match /houses/{houseId} {
+      allow read: if isSignedIn();
+      allow write: if isExecutive();
+    }
+
+    // Member private profiles — members read strictly their OWN document
+    match /Users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isExecutive());
+      allow create, update, delete: if isExecutive();
+    }
+
+    // Points audit trail — members read strictly rows belonging to their OWN uid
+    match /points_log/{entryId} {
+      allow read: if isSignedIn() && (
+        isExecutive() ||
+        resource.data.member_id == request.auth.uid
+      );
+      allow create, update, delete: if isExecutive();
+    }
+
+    // Events & per-user RSVP/attendance
+    match /events/{eventId} {
+      allow read: if isSignedIn();
+      allow write: if isExecutive();
+
+      match /attendance/{uid} {
+        allow read: if isSignedIn() && (request.auth.uid == uid || isExecutive());
+        // Members can RSVP for themselves only (cannot mark themselves 'present')
+        allow create, update: if isExecutive() || (
+          isSignedIn() &&
+          request.auth.uid == uid &&
+          request.resource.data.status == 'rsvp'
+        );
+        allow delete: if isExecutive() || (isSignedIn() && request.auth.uid == uid);
+      }
+    }
+
+    // Owl Post announcements — all-club or the member's own house
+    match /announcements/{noticeId} {
+      allow read: if isSignedIn() && (
+        isExecutive() ||
+        resource.data.house_scope.lower() == 'all' ||
+        (hasProfile() && resource.data.house_scope.lower() == myProfile().house_id.lower())
+      );
+      allow write: if isExecutive();
+    }
+  }
+}
