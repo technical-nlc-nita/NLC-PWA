@@ -1,0 +1,8 @@
+.git
+.gitignore
+.DS_Store
+wrangler.jsonc
+.assetsignore
+firestore.rules
+*.md
+modules/*/README.md

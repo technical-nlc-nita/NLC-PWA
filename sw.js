@@ -3,12 +3,12 @@
 // Cache-first for heavy static art/icons only.
 // Never intercepts Firebase Auth / Firestore network requests.
 
-const CACHE_NAME = 'nlc-shell-v9';
+const CACHE_NAME = 'nlc-shell-v10';
 const SHELL_ASSETS = [
   './assets/castle-night-4k.webp',
   './assets/lantern.webp?v=2',
-  './assets/icon-192.png',
-  './assets/icon-512.png'
+  './assets/icon-192.png?v=2',
+  './assets/icon-512.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {
